@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:18           # postgres, major version 18
+    environment:
+      POSTGRES_DB: incident_tracker
+      POSTGRES_USER: incident
+      POSTGRES_PASSWORD: heisann # local development only
+    ports:
+      - "127.0.0.1:15432:5432"  # host port : container port
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:
