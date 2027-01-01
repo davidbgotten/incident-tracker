@@ -9,6 +9,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -29,5 +30,10 @@ public class ApiExceptionHandler {
 				HttpStatus.BAD_REQUEST, "Validation failed");
 		problem.setProperty("errors", errors);
 		return problem;
+	}
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+	public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException exception) {
+		return ProblemDetail.forStatusAndDetail(
+				HttpStatus.BAD_REQUEST, "Request body is missing or has an invalid value");
 	}
 }
