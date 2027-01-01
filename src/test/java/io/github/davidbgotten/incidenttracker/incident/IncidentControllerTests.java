@@ -47,4 +47,40 @@ class IncidentControllerTests {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.detail").value("Incident 999999 was not found"));
 	}
+
+	@Test
+	void rejectsIncidentWithoutTitle() throws Exception {
+		String body = """
+				{
+				  "title": "",
+				  "description": "Employee clicked a link",
+				  "type": "PHISHING",
+				  "severity": "HIGH"
+				}
+				""";
+
+		mockMvc.perform(post("/api/incidents")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(body))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value("Validation failed"))
+				.andExpect(jsonPath("$.errors.title").exists());
+	}
+	@Test
+	void rejectsUnknownSeverity() throws Exception {
+		String body = """
+				{
+				  "title": "Phishing email",
+				  "description": "Employee clicked a link",
+				  "type": "PHISHING",
+				  "severity": "SUPERHIGH"
+				}
+				""";
+
+		mockMvc.perform(post("/api/incidents")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(body))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value("Request body is missing or has an invalid value"));
+	}
 }
