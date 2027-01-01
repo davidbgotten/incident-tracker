@@ -1,5 +1,6 @@
 package io.github.davidbgotten.incidenttracker.incident;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,7 +22,7 @@ public class IncidentController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public IncidentResponse create(@RequestBody CreateIncidentRequest request) {
+	public IncidentResponse create(@Valid @RequestBody CreateIncidentRequest request) {
 		Incident incident = service.create(
 				request.title(),
 				request.description(),
