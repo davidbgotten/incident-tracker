@@ -1,6 +1,7 @@
 package io.github.davidbgotten.incidenttracker.incident;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class IncidentService {
@@ -19,5 +20,12 @@ public class IncidentService {
 	public Incident get(Long id) {
 		return repository.findById(id)
 				.orElseThrow(() -> new IncidentNotFoundException(id));
+	}
+
+	@Transactional
+	public Incident changeStatus(Long id, IncidentStatus next) {
+		Incident incident = get(id);
+		incident.changeStatus(next);
+		return incident;
 	}
 }

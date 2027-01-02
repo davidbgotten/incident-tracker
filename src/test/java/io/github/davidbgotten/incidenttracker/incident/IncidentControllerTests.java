@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 
 import io.github.davidbgotten.incidenttracker.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,8 @@ class IncidentControllerTests {
 
 	@Autowired
 	private MockMvc mockMvc;
+	@Autowired
+	private IncidentRepository repository;
 
 	@Test
 	void createsIncident() throws Exception {
@@ -82,5 +85,31 @@ class IncidentControllerTests {
 						.content(body))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.detail").value("Request body is missing or has an invalid value"));
+	}
+
+	@Test
+	void changesStatus() throws Exception {
+		Incident incident = repository.save(new Incident(
+				"Phishing email", "Employee clicked a link", IncidentType.PHISHING, Severity.HIGH));
+
+		mockMvc.perform(patch("/api/incidents/" + incident.getId() + "/status")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"status\": \"IN_PROGRESS\"}"))
+				.andExpect(status().isOk());
+
+		mockMvc.perform(get("/api/incidents/" + incident.getId()))
+				.andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+	}
+
+	@Test
+	void rejectsInvalidStatusChange() throws Exception {
+		Incident incident = repository.save(new Incident(
+				"Phishing email", "Employee clicked a link", IncidentType.PHISHING, Severity.HIGH));
+
+		mockMvc.perform(patch("/api/incidents/" + incident.getId() + "/status")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"status\": \"RESOLVED\"}"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.detail").value("Cannot change status from NEW to RESOLVED"));
 	}
 }
