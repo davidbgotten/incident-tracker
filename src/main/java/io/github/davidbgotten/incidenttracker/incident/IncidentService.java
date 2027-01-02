@@ -2,6 +2,7 @@ package io.github.davidbgotten.incidenttracker.incident;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 public class IncidentService {
@@ -27,5 +28,9 @@ public class IncidentService {
 		Incident incident = get(id);
 		incident.changeStatus(next);
 		return incident;
+	}
+
+	public List<Incident> list(IncidentStatus status, Severity severity, IncidentType type) {
+		return repository.search(status, severity, type);
 	}
 }

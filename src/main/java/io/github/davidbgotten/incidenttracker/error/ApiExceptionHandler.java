@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import io.github.davidbgotten.incidenttracker.incident.InvalidStatusChangeException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -42,5 +43,11 @@ public class ApiExceptionHandler {
 	public ProblemDetail handleInvalidStatusChange(InvalidStatusChangeException exception) {
 		return ProblemDetail.forStatusAndDetail(
 				HttpStatus.CONFLICT, exception.getMessage());
+	}
+
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ProblemDetail handleInvalidParameter(MethodArgumentTypeMismatchException exception) {
+		return ProblemDetail.forStatusAndDetail(
+				HttpStatus.BAD_REQUEST, "Invalid value for " + exception.getName());
 	}
 }

@@ -112,4 +112,24 @@ class IncidentControllerTests {
 				.andExpect(status().isConflict())
 				.andExpect(jsonPath("$.detail").value("Cannot change status from NEW to RESOLVED"));
 	}
+
+	@Test
+	void filtersIncidents() throws Exception {
+		repository.save(new Incident(
+				"Encrypted files", "Files on a server were encrypted", IncidentType.RANSOMWARE, Severity.LOW));
+		repository.save(new Incident(
+				"Phishing email", "Employee clicked a link", IncidentType.PHISHING, Severity.LOW));
+
+		mockMvc.perform(get("/api/incidents?type=RANSOMWARE&severity=LOW"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].title").value("Encrypted files"));
+	}
+
+	@Test
+	void rejectsUnknownFilterValue() throws Exception {
+		mockMvc.perform(get("/api/incidents?severity=SUPERHIGH"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value("Invalid value for severity"));
+	}
 }
