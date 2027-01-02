@@ -1,8 +1,17 @@
 package io.github.davidbgotten.incidenttracker.incident;
 
 public enum IncidentStatus {
-    NEW,
-    IN_PROGRESS,
-    RESOLVED,
-    CLOSED
+	NEW,
+	IN_PROGRESS,
+	RESOLVED,
+	CLOSED;
+
+	public boolean canChangeTo(IncidentStatus next) {
+		return switch (this) {
+			case NEW -> next == IN_PROGRESS || next == CLOSED;
+			case IN_PROGRESS -> next == RESOLVED;
+			case RESOLVED -> next == CLOSED || next == IN_PROGRESS;
+			case CLOSED -> false;
+		};
+	}
 }
