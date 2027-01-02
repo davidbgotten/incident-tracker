@@ -10,6 +10,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import io.github.davidbgotten.incidenttracker.incident.InvalidStatusChangeException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -35,5 +36,11 @@ public class ApiExceptionHandler {
 	public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException exception) {
 		return ProblemDetail.forStatusAndDetail(
 				HttpStatus.BAD_REQUEST, "Request body is missing or has an invalid value");
+	}
+
+	@ExceptionHandler(InvalidStatusChangeException.class)
+	public ProblemDetail handleInvalidStatusChange(InvalidStatusChangeException exception) {
+		return ProblemDetail.forStatusAndDetail(
+				HttpStatus.CONFLICT, exception.getMessage());
 	}
 }

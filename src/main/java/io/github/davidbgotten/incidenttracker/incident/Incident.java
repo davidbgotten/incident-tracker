@@ -81,4 +81,12 @@ public class Incident {
 	public Instant getUpdatedAt() {
 		return updatedAt;
 	}
+
+	public void changeStatus(IncidentStatus next) {
+	if (!status.canChangeTo(next)) {
+		throw new InvalidStatusChangeException(status, next);
+	}
+	this.status = next;
+	this.updatedAt = Instant.now();
+	}
 }
