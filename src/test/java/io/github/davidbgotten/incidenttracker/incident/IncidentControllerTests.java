@@ -125,4 +125,11 @@ class IncidentControllerTests {
 				.andExpect(jsonPath("$.length()").value(1))
 				.andExpect(jsonPath("$[0].title").value("Encrypted files"));
 	}
+
+	@Test
+	void rejectsUnknownFilterValue() throws Exception {
+		mockMvc.perform(get("/api/incidents?severity=SUPERHIGH"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value("Invalid value for severity"));
+	}
 }
