@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PatchMapping;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/incidents")
@@ -44,5 +45,12 @@ public class IncidentController {
 		@PathVariable Long id, @Valid @RequestBody ChangeStatusRequest request) {
 		Incident incident = service.changeStatus(id, request.status());
 		return IncidentResponse.from(incident);
+	}
+
+	@GetMapping
+	public List<IncidentResponse> list() {
+		return service.list().stream()
+				.map(IncidentResponse::from)
+				.toList();
 	}
 }

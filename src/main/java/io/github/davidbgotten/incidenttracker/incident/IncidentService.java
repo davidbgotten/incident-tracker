@@ -2,6 +2,8 @@ package io.github.davidbgotten.incidenttracker.incident;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import org.springframework.data.domain.Sort;
 
 @Service
 public class IncidentService {
@@ -27,5 +29,9 @@ public class IncidentService {
 		Incident incident = get(id);
 		incident.changeStatus(next);
 		return incident;
+	}
+
+	public List<Incident> list() {
+		return repository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
 	}
 }
